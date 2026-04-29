@@ -1,24 +1,44 @@
 function calcularDesconto(cliente, valor) {
-  if (cliente.tipo === 'premium') {
-    if (valor > 1000) {
-      if (cliente.anosCadastro > 5) {
-        return valor * 0.20;
-      } else {
-        return valor * 0.15;
+  const regras = {
+    premium: [
+      {
+        condicao: () => valor > 1000 && cliente.anosCadastro > 5,
+        desconto: 0.20
+      },
+      {
+        condicao: () => valor > 1000,
+        desconto: 0.15
+      },
+      {
+        condicao: () => valor > 500,
+        desconto: 0.10
+      },
+      {
+        condicao: () => true,
+        desconto: 0.05
       }
-    } else if (valor > 500) {
-      return valor * 0.10;
-    } else {
-      return valor * 0.05;
-    }
-  } else if (cliente.tipo === 'gold') {
-    if (valor > 1000) {
-      return valor * 0.10;
-    } else {
-      return valor * 0.02;
-    }
+    ],
+    gold: [
+      {
+        condicao: () => valor > 1000,
+        desconto: 0.10
+      },
+      {
+        condicao: () => true,
+        desconto: 0.02
+      }
+    ]
+  };
+
+  const regrasCliente = regras[cliente.tipo];
+
+  if (!regrasCliente) {
+    return 0;
   }
-  return 0;
+
+  const regraAplicada = regrasCliente.find((regra) => regra.condicao());
+
+  return valor * regraAplicada.desconto;
 }
 
 module.exports = calcularDesconto;
